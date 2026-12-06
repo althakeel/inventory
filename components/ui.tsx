@@ -28,13 +28,24 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
   );
 }
 
-export function Mark({ name, category }: { name: string; category: string }) {
+export function Mark({ name, category, imageUrl }: { name: string; category: string; imageUrl?: string }) {
   const letters = name
     .split(" ")
     .slice(0, 2)
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+  if (imageUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={imageUrl}
+        alt={name}
+        loading="lazy"
+        className="h-10 w-10 shrink-0 rounded-lg border border-line bg-white object-cover"
+      />
+    );
+  }
   return (
     <span
       className={cx(
@@ -51,7 +62,7 @@ export function Mark({ name, category }: { name: string; category: string }) {
 export function ProductLabel({ product }: { product: Product }) {
   return (
     <span className="flex items-center gap-3">
-      <Mark name={product.name} category={product.category} />
+      <Mark name={product.name} category={product.category} imageUrl={product.imageUrl} />
       <span className="min-w-0">
         <span className="block truncate font-medium text-ink">{product.name}</span>
         <span className="block font-mono text-xs text-muted">{product.sku}</span>
@@ -247,8 +258,8 @@ export function Th({ children, className }: { children: React.ReactNode; classNa
   );
 }
 
-export function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={cx("px-4 py-3 align-middle", className)}>{children}</td>;
+export function Td({ children, className, colSpan }: { children: React.ReactNode; className?: string; colSpan?: number }) {
+  return <td colSpan={colSpan} className={cx("px-4 py-3 align-middle", className)}>{children}</td>;
 }
 
 export function Splash() {

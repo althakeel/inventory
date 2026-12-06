@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Dropdown } from "@/components/dropdown";
 import { ListFrame, SortableHead } from "@/components/list-frame";
 import { Badge, Button, Dialog, Field, ProductLabel, Td, Th, fieldClass } from "@/components/ui";
 import { formatDate } from "@/lib/format";
@@ -12,10 +13,11 @@ import type { RequestStatus } from "@/lib/types";
 
 const FILTERS: { id: string; label: string; status?: RequestStatus }[] = [
   { id: "Status.All", label: "All requests" },
-  { id: "Status.PendingManager", label: "Pending Manager", status: "pending_manager" },
+  { id: "Status.PendingProcurement", label: "Pending Procurement", status: "pending_procurement" },
+  { id: "Status.PendingManager", label: "Pending Operation / Manager", status: "pending_manager" },
   { id: "Status.PendingAccounts", label: "Pending Accounts", status: "pending_accounts" },
   { id: "Status.Approved", label: "Approved", status: "approved" },
-  { id: "Status.Rejected", label: "Rejected", status: "rejected" },
+  { id: "Status.Rejected", label: "Not Available / Rejected", status: "rejected" },
 ];
 
 export function RequestsScreen() {
@@ -132,26 +134,40 @@ export function RequestsScreen() {
       <Dialog open={open} title="New purchase request" onClose={() => setOpen(false)}>
         <form
           className="space-y-4"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
+            setError("");
             const qty = Number(quantity);
             if (!productId || !Number.isInteger(qty) || qty < 1) {
               setError("Choose a product and a whole quantity.");
               return;
             }
-            dispatch({ type: "createRequest", productId, quantity: qty, comment });
+            const result = await dispatch({ type: "createRequest", productId, quantity: qty, comment });
+            if (!result.ok) {
+              setError(result.error || "Could not create request.");
+              return;
+            }
             setOpen(false);
-            list.setFilter("Status.PendingManager");
+            list.setFilter("Status.PendingProcurement");
           }}
         >
-          <Field label="Product">
-            <select className={fieldClass} value={productId} onChange={(event) => setProductId(event.target.value)}>
-              {eligible.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name}
-                </option>
-              ))}
-            </select>
+          <Field label="Product (search by SKU or name)">
+            <Dropdown
+              searchable
+              className="w-full"
+              ariaLabel="Product"
+              placeholder="Search by SKU or product name..."
+              value={productId}
+              onChange={(val) => {
+                setProductId(val);
+                const chosen = eligible.find((p) => p.id === val);
+                if (chosen) setQuantity(String(chosen.reorderQuantity));
+              }}
+              options={eligible.map((product) => ({
+                value: product.id,
+                label: `${product.sku} · ${product.name} (${product.location} · ${product.available} avail)`,
+              }))}
+            />
           </Field>
           <Field label="Quantity">
             <input className={fieldClass} value={quantity} onChange={(event) => setQuantity(event.target.value)} />

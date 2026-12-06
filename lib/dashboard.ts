@@ -39,7 +39,9 @@ export interface DashPanel {
 
 const ROLE_COPY: Record<Role, string> = {
   warehouse:
-    "Low stock, deliveries still to arrive, and receipts waiting to be verified.",
+    "Low stock, deliveries still to arrive, and receipts recorded for inspection.",
+  verifier:
+    "Goods receipts waiting for authorized verification before accepted stock is posted.",
   manager:
     "Products under the threshold and requests waiting for your approval.",
   accounts:

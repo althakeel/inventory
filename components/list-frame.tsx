@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "@/components/dropdown";
 import { Button, Empty, TableWrap, cx, fieldClass } from "@/components/ui";
 
 export function ListFrame({
@@ -46,22 +47,15 @@ export function ListFrame({
   empty?: string;
 }) {
   return (
-    <section className="overflow-hidden rounded-md border border-line bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-3 py-2">
-        <label className="min-w-0">
-          <span className="sr-only">Filter</span>
-          <select
-            value={filter}
-            onChange={(event) => onFilter(event.target.value)}
-            className="h-8 max-w-full rounded-md border border-transparent bg-transparent pr-6 text-base font-semibold text-ink outline-none hover:border-line"
-          >
-            {filters.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
+    <section className="rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(20,26,51,0.03)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-3.5 py-2.5">
+        <Dropdown
+          value={filter}
+          options={filters.map((item) => ({ value: item.id, label: item.label }))}
+          onChange={onFilter}
+          ariaLabel="Filter view"
+          className="min-w-[190px]"
+        />
         <div className="flex flex-wrap items-center gap-2">
           <input
             value={search}
