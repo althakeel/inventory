@@ -37,7 +37,7 @@ const inputClass =
   "h-11 w-full rounded-xl border border-[#e4e8f0] bg-[#fafbfd] px-3.5 text-sm text-ink outline-none transition placeholder:text-[#9aa3b8] focus:border-accent focus:bg-white focus:ring-4 focus:ring-accent/15";
 
 export function LoginScreen() {
-  const { state, ready, busy, dispatch } = useStore();
+  const { state, ready, busy, lastError, refresh, dispatch } = useStore();
   const router = useRouter();
   const [mode, setMode] = useState<"sign-in" | "reset">("sign-in");
   const [email, setEmail] = useState("lthakeel.com@gmail.com");
@@ -49,7 +49,22 @@ export function LoginScreen() {
     if (ready && state?.session) router.replace("/dashboard");
   }, [ready, state, router]);
 
-  if (!ready || !state) return <Splash />;
+  if (!ready) return <Splash />;
+  if (!state) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-bg px-6 text-center">
+        <p className="text-sm font-medium text-ink">Could not load inventory.</p>
+        {lastError ? <p className="max-w-md text-xs text-muted">{lastError}</p> : null}
+        <button
+          type="button"
+          className="h-10 rounded-xl bg-ink px-4 text-sm font-medium text-white"
+          onClick={() => void refresh()}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   async function signIn(event: React.FormEvent) {
     event.preventDefault();

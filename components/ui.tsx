@@ -264,9 +264,9 @@ export function Td({ children, className, colSpan }: { children: React.ReactNode
 
 export function Splash() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg">
-      <div className="text-center">
-        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-[#f3efe6]">
+    <div suppressHydrationWarning className="flex min-h-screen items-center justify-center bg-bg">
+      <div suppressHydrationWarning className="text-center">
+        <div suppressHydrationWarning className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-[#f3efe6]">
           S
         </div>
         <p className="text-sm text-muted">Loading inventory…</p>

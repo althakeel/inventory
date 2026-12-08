@@ -354,9 +354,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const response = await fetch("/api/state", { cache: "no-store" });
-      if (!response.ok) return;
-      const data = (await response.json()) as { state?: State };
-      if (data.state) setState(data.state);
+      const data = (await response.json().catch(() => ({}))) as { state?: State; error?: string };
+      if (!response.ok || !data.state) {
+        setLastError(data.error || `Could not load inventory (${response.status}).`);
+        return;
+      }
+      setState(data.state);
+      setLastError(null);
+    } catch {
+      setLastError("Network error while loading inventory.");
     } finally {
       setReady(true);
     }

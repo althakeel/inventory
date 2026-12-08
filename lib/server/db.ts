@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createSeed } from "@/lib/seed";
@@ -20,10 +21,28 @@ type Db = Omit<State, "session">;
 type Collection = Exclude<keyof Db, "settings">;
 
 const SCHEMA_VERSION = 5;
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DATA_DIR, "store1920.db");
-const LEGACY_JSON_PATH = path.join(DATA_DIR, "store1920.json");
 const LEGACY_JSON_VERSION = 4;
+
+/** Local `data/` when the process can write there; otherwise the OS temp dir (serverless hosts). */
+function resolveDataDir(): string {
+  const candidates = [path.join(process.cwd(), "data"), path.join(os.tmpdir(), "store1920")];
+  for (const dir of candidates) {
+    try {
+      mkdirSync(dir, { recursive: true });
+      const probe = path.join(dir, ".write-probe");
+      writeFileSync(probe, "1");
+      unlinkSync(probe);
+      return dir;
+    } catch {
+      // Read-only deployment filesystem — try the next location.
+    }
+  }
+  throw new Error("No writable directory for the inventory database.");
+}
+
+const DATA_DIR = resolveDataDir();
+const DB_PATH = path.join(DATA_DIR, "store1920.db");
+const LEGACY_JSON_PATH = path.join(process.cwd(), "data", "store1920.json");
 
 const TABLES: Record<Collection, string> = {
   users: "users",
